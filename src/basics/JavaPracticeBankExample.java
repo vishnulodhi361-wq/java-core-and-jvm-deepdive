@@ -23,6 +23,8 @@ public class JavaPracticeBankExample {
         BankAccount rahul = new BankAccount();
         BankAccount rajat = new BankAccount();
 
+        //hello
+
 
         rahul.balance = 200;
         rajat.balance = 2200;
