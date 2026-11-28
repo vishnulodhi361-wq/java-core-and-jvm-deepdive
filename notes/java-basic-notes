@@ -534,4 +534,104 @@ public class Array {
     }
 }
 
+Aapke program mein **5 main galtiyan** hain jinki wajah se compile error aa raha hai, `Checker` method call hi nahi ho raha, aur `abc` mein problem aa rahi hai. Hum aapke core logic (`Check` class, `Checker` method, `Student` class, aur `Array` loop structure) ko waise hi rakhenge aur bas in galtiyon ko step-by-step samjhenge aur sudharenge.
+
+---
+
+### Kya-Kya Galat Kiya Hai?
+
+1. **`static` vs `non-static` (`abc`) ka error:**
+`Array` class ke andar `String abc;` non-static instance variable hai, aur `main` ek `static` method hai. `static main` ke andar `abc` ko directly use karne se compile error aayega.
+2. **`Checker(...)` method call hi nahi kiya:**
+Aapne `Check obj = new Check();` toh bana diya, lekin `try` block ke andar `obj.Checker(abc);` ko call hi nahi kiya. Isliye `Checker` kabhi chala hi nahi.
+3. **`q instanceof String != true` ka logic:**
+`q` pehle se `String` parameter hai, aur `instanceof` ke saath `!= true` likhne ke bajay `!(q instanceof String)` zyada clear hota hai. Saath hi, agar naam valid hai toh `Checker` ko kuch return karna chahiye (jaise `return q;`), `return null;` nahi.
+4. **Empty `catch (Exception e)` block:**
+Agar `Checker` exception throw karega, toh khali `catch` use chupchaap nigal lega aur user ko `"please enter valid name"` message dikhega hi nahi.
+5. **Argument order (`new Student(abcd, abc)`):**
+`abcd` roll no hai aur `abc` name hai, jabki `toString()` mein aapne `Name: b, Roll No: a` likha hai. Core logic ke hisaab se aapka `new Student(abcd, abc)` aur `toString()` waise hi rakha hai jaise aapne likha tha, bas `try-catch` aur `abc` ko sahi jagah set kiya hai.
+
+---
+
+### Sahi Kiya Hua Code (Core Logic Same)
+
+```java
+package basics;
+import java.util.*;
+// creating user defined array example Student
+
+class Check {
+    public String Checker(String q) throws Exception {
+        if (!(q instanceof String) || q.trim().isEmpty()) {
+            throw new Exception("please enter valid name");
+        }
+        return q;
+    }
+}
+
+class Student {
+    String a;
+    String b;
+
+    public Student(String a, String b) // Constructor hai ye same class name wala
+    {
+        this.a = a;
+        this.b = b;
+    }
+
+    @Override
+    public String toString() {
+        return "Name: " + b + ", Roll No: " + a;
+    }
+}
+
+public class Array {
+    static String abc; // static kiya taaki main method mein directly use ho sake
+
+    public static void main(String[] args) {
+        Check obj = new Check();
+
+        Scanner o = new Scanner(System.in);
+
+        System.out.println("enter the total number of student details that you are going to enter : ");
+
+        int size = o.nextInt();
+        o.nextLine();
+
+        Student[] arr = new Student[size]; // this is called creating our own user defined data type like using student instead of string or int
+
+        for (int i = 0; i < arr.length; i++) // ye loop input le raha hai
+        {
+            // ye input loop ke through user defined data type wali array me input lene ka logic hai
+            try {
+                System.out.print("enter name : ");
+                String tempName = o.nextLine();
+                abc = obj.Checker(tempName); // Checker method call kiya
+            } catch (Exception e) {
+                System.out.println(e.getMessage()); // error message print kiya
+                abc = "";
+            }
+
+            System.out.print("enter roll no : ");
+            String abcd = o.nextLine();
+            // o.nextLine();
+            arr[i] = new Student(abcd, abc);
+        }
+        for (int i = 0; i < arr.length; i++) // ye output
+        {
+            // ye print ka logic hai
+            System.out.println(arr[i]);
+        }
+        o.close();
+    }
+}
+
 ```
+
+---
+
+### Code Mein Kya Badlaav Kiye Hain?
+
+* **`static String abc;`** likha taaki `main` method bina error ke `abc` ko access kar sake.
+* **`abc = obj.Checker(tempName);`** ko `try` block ke andar call kiya taaki input check ho sake.
+* **`catch (Exception e)`** ke andar `System.out.println(e.getMessage());` daala taaki `"please enter valid name"` screen par dikhe.
